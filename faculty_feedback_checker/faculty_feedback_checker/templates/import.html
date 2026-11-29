@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Import feedback — Faculty Feedback Analyzer{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="eyebrow">Data intake</span><h1>Import feedback CSV</h1></div></div>
+<section class="panel import-panel">
+  <p class="muted">A <strong>feedback</strong> column is required. Optional columns: <code>subject</code>, <code>faculty</code>, <code>date</code>, <code>sentiment</code>. Dates should use ISO format. Rows are validated as a batch before any are saved.</p>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row"><label class="field" for="file">CSV file</label><input type="file" id="file" name="file" accept=".csv,text/csv" required></div>
+    <div class="row"><label class="field" for="faculty_id">Default faculty when the CSV has no faculty column</label><select id="faculty_id" name="faculty_id"><option value="">Choose a faculty member</option>{% for f in faculty %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}</select></div>
+    <button class="btn" type="submit">Validate and import</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Anonymous faculty feedback and review system for academic quality monitoring.">
+  <title>{% block title %}Faculty Feedback Checker{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% if is_admin %}admin-layout{% elif is_faculty %}faculty-layout{% endif %}">
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand-wrap">
+      <span class="brand-mark">F</span>
+      <a class="brand" href="{{ url_for('index') }}">Faculty Feedback</a>
+    </div>
+    <nav aria-label="Main">
+      {% if is_admin %}
+        <a href="{{ url_for('dashboard') }}" {% if request.endpoint in ('dashboard','faculty_report') %}aria-current="page"{% endif %}>Dashboard</a>
+        <a href="{{ url_for('feedback_details') }}" {% if request.endpoint == 'feedback_details' %}aria-current="page"{% endif %}>Feedback</a>
+        <a href="{{ url_for('import_feedback') }}" {% if request.endpoint == 'import_feedback' %}aria-current="page"{% endif %}>Import CSV</a>
+        <a href="{{ url_for('model_performance') }}" {% if request.endpoint == 'model_performance' %}aria-current="page"{% endif %}>Model</a>
+        <a href="{{ url_for('review') }}" {% if request.endpoint == 'review' %}aria-current="page"{% endif %}>Review queue {% if pending_count %}<span class="badge">{{ pending_count }}</span>{% endif %}</a>
+        <a href="{{ url_for('manage') }}" {% if request.endpoint == 'manage' %}aria-current="page"{% endif %}>Faculty &amp; settings</a>
+        <a href="{{ url_for('manage_users') }}" {% if request.endpoint == 'manage_users' %}aria-current="page"{% endif %}>Users</a>
+        <a href="{{ url_for('index') }}">Student form</a>
+        <form class="inline-form" method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Log out</button>
+        </form>
+      {% elif is_faculty %}
+        <a href="{{ url_for('faculty_dashboard') }}" {% if request.endpoint == 'faculty_dashboard' %}aria-current="page"{% endif %}>My analytics</a>
+        <a href="{{ url_for('feedback_details') }}" {% if request.endpoint == 'feedback_details' %}aria-current="page"{% endif %}>My feedback</a>
+        <form class="inline-form" method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Give feedback</a>
+        <a href="{{ url_for('login') }}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Admin login</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+{% if is_admin %}
+<aside class="sidebar" aria-label="Admin workspace">
+  <span class="sidebar-label">Workspace</span>
+  <a href="{{ url_for('dashboard') }}" {% if request.endpoint in ('dashboard','faculty_report') %}aria-current="page"{% endif %}>Overview</a>
+  <a href="{{ url_for('feedback_details') }}" {% if request.endpoint == 'feedback_details' %}aria-current="page"{% endif %}>Feedback details</a>
+  <a href="{{ url_for('import_feedback') }}" {% if request.endpoint == 'import_feedback' %}aria-current="page"{% endif %}>Import data</a>
+  <a href="{{ url_for('model_performance') }}" {% if request.endpoint == 'model_performance' %}aria-current="page"{% endif %}>Model evaluation</a>
+  <a href="{{ url_for('review') }}" {% if request.endpoint in ('review','review_action') %}aria-current="page"{% endif %}>Review queue {% if pending_count %}<span class="badge">{{ pending_count }}</span>{% endif %}</a>
+  <a href="{{ url_for('manage') }}" {% if request.endpoint == 'manage' %}aria-current="page"{% endif %}>Faculty &amp; settings</a>
+  <a href="{{ url_for('manage_users') }}" {% if request.endpoint == 'manage_users' %}aria-current="page"{% endif %}>User accounts</a>
+  <a href="{{ url_for('index') }}">Student form</a>
+  <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Log out</button></form>
+</aside>
+{% endif %}
+
+<main class="wrap{% if is_admin %} admin-main{% endif %}">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="wrap">Feedback cycle: {{ cycle }}</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

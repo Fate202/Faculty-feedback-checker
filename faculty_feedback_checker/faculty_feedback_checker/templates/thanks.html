@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Thank you — Faculty Feedback Checker{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-intro" style="padding:2rem; text-align:center;">
+    {% if status == 'pending' %}
+      <div class="stamp hold">Received</div>
+      <h1>Thanks, your feedback is in.</h1>
+      <p class="muted">Your ratings were saved. Part of your comment needs a quick check by the admin before it is counted, which is normal for comments with strong wording or contact details.</p>
+    {% else %}
+      <div class="stamp">Submitted</div>
+      <h1>Thank you for your feedback.</h1>
+      <p class="muted">It has been added to this cycle's report. Your name is not attached to it.</p>
+    {% endif %}
+    {% if analysis %}
+      <div class="analysis-result" aria-label="Analysis of your submission">
+        <h2>Your submission analysis</h2>
+        <p><span class="chip {{ analysis.sentiment }}">{{ analysis.sentiment|title }}</span>
+          {% if analysis.confidence is not none %}<span class="num">{{ (analysis.confidence * 100)|round|int }}% estimated confidence</span>{% else %}<span class="muted">Confidence unavailable until a trained model is active</span>{% endif %}</p>
+        <p><strong>Main topic:</strong> {{ analysis.topic }}</p>
+        {% if analysis.comment %}<blockquote>{{ analysis.comment }}</blockquote>{% endif %}
+        <p class="small muted">Model: {{ analysis.model_name }}. This is an estimate, not a definitive interpretation.</p>
+      </div>
+    {% endif %}
+    <a class="btn" href="{{ url_for('index') }}">Rate another faculty member</a>
+  </div>
+</div>
+{% endblock %}

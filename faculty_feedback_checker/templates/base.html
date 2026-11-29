@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Faculty Feedback Checker{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="{{ url_for('index') }}">Faculty Feedback Checker</a>
+    <nav aria-label="Main">
+      {% if is_admin %}
+        <a href="{{ url_for('dashboard') }}" {% if request.endpoint in ('dashboard','faculty_report') %}aria-current="page"{% endif %}>Dashboard</a>
+        <a href="{{ url_for('review') }}" {% if request.endpoint == 'review' %}aria-current="page"{% endif %}>Review queue {% if pending_count %}<span class="badge">{{ pending_count }}</span>{% endif %}</a>
+        <a href="{{ url_for('manage') }}" {% if request.endpoint == 'manage' %}aria-current="page"{% endif %}>Faculty &amp; settings</a>
+        <a href="{{ url_for('index') }}">Student form</a>
+        <form class="inline-form" method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Give feedback</a>
+        <a href="{{ url_for('login') }}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Admin login</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="wrap">Feedback cycle: {{ cycle }}</footer>
+</body>
+</html>

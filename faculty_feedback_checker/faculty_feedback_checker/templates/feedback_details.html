@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Feedback details — Faculty Feedback Analyzer{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="eyebrow">Anonymized responses</span><h1>Feedback details</h1></div><span class="muted small">Student identifiers are never shown</span></div>
+<form method="get" class="filter-bar panel">
+  <div><label class="field" for="q">Search</label><input type="text" id="q" name="q" value="{{ filters.q }}" placeholder="Feedback, faculty, subject"></div>
+  <div><label class="field" for="sentiment">Sentiment</label><select id="sentiment" name="sentiment"><option value="">All</option>{% for label in ['positive','neutral','negative'] %}<option value="{{ label }}" {% if filters.sentiment == label %}selected{% endif %}>{{ label|title }}</option>{% endfor %}</select></div>
+  <div><label class="field" for="topic">Topic</label><select id="topic" name="topic"><option value="">All topics</option>{% for topic in topics %}<option value="{{ topic }}" {% if filters.topic == topic %}selected{% endif %}>{{ topic }}</option>{% endfor %}</select></div>
+  <div><label class="field" for="date_from">From</label><input type="date" id="date_from" name="date_from" value="{{ filters.date_from }}"></div>
+  <div><label class="field" for="date_to">To</label><input type="date" id="date_to" name="date_to" value="{{ filters.date_to }}"></div>
+  <div><label class="field" for="subject">Subject</label><input type="text" id="subject" name="subject" value="{{ filters.subject }}"></div>
+  {% if is_admin %}<div><label class="field" for="faculty_id">Faculty</label><select id="faculty_id" name="faculty_id"><option value="">All faculty</option>{% for f in faculty %}<option value="{{ f.id }}" {% if filters.faculty_id == f.id|string %}selected{% endif %}>{{ f.name }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="filter-actions"><button class="btn small" type="submit">Apply filters</button><a class="btn small ghost" href="{{ url_for('feedback_details') }}">Clear</a></div>
+</form>
+<section class="panel">
+  <div class="section-head"><h2>{{ rows|length }} responses</h2><span class="small muted">Latest 500 matching responses</span></div>
+  {% for row in rows %}
+    <article class="feedback-row">
+      <div class="meta"><span class="chip {{ row.sentiment_label }}">{{ row.sentiment_label|title }}</span><span class="chip theme">{{ row.topic }}</span><strong>{{ row.faculty_name }}</strong><span>{{ row.subject }}</span><span>{{ row.created_at|nice_date }} · {{ row.cycle }}</span>{% if row.confidence is not none %}<span>{{ (row.confidence*100)|round|int }}% estimated confidence</span>{% endif %}</div>
+      <blockquote>{{ row.comment }}</blockquote>
+      <div class="small muted">Model: {{ row.model_name }}{% if row.manual_corrected_at %} · corrected {{ row.manual_corrected_at|nice_date }}{% endif %}</div>
+      {% if is_admin %}<details class="correction"><summary>Correct prediction</summary><form method="post" action="{{ url_for('correct_feedback', feedback_id=row.id) }}" class="correction-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div><label class="field" for="sentiment-{{ row.id }}">Sentiment</label><select id="sentiment-{{ row.id }}" name="sentiment"><option value="">Keep {{ row.sentiment_label }}</option>{% for label in ['positive','neutral','negative'] %}<option value="{{ label }}">{{ label|title }}</option>{% endfor %}</select></div><div><label class="field" for="topic-{{ row.id }}">Topic</label><select id="topic-{{ row.id }}" name="topic"><option value="">Keep {{ row.topic }}</option>{% for topic in topics %}<option value="{{ topic }}">{{ topic }}</option>{% endfor %}</select></div><button class="btn small" type="submit">Save correction</button></form><p class="small muted">Original: {{ row.original_sentiment_label or row.sentiment_label }} · {{ row.original_topic or row.topic }}</p></details>{% endif %}
+    </article>
+  {% else %}<div class="empty">No feedback matches these filters.</div>{% endfor %}
+</section>
+{% endblock %}

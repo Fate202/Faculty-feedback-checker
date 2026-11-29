@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="student-layout">
+  <section class="intro">
+    <h1>How was your faculty this semester?</h1>
+    <p class="muted">It takes about two minutes. Your feedback helps the department see what is working and what needs attention.</p>
+    <ul>
+      <li>Your roll number is only used to stop double submissions. It is scrambled before saving, so nobody can see who wrote what.</li>
+      <li>Be specific and polite. Comments with abusive language are held for review and may be removed.</li>
+      <li>You can rate each faculty member once per cycle.</li>
+    </ul>
+  </section>
+
+  <section class="sheet">
+    {% if not is_open %}
+      <div class="empty">Feedback is closed right now. Check with your department when the next window opens.</div>
+    {% elif not faculty %}
+      <div class="empty">No faculty have been added yet. An admin needs to add them first.</div>
+    {% else %}
+    <form method="post" action="{{ url_for('submit') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <div class="grid2 row">
+        <div>
+          <label class="field" for="faculty_id">Faculty member</label>
+          <select id="faculty_id" name="faculty_id" required>
+            <option value="">Choose…</option>
+            {% for f in faculty %}
+              <option value="{{ f.id }}" {% if form.get('faculty_id') == f.id|string %}selected{% endif %}>{{ f.name }} — {{ f.subject }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="field" for="roll">Roll number</label>
+          <input type="text" id="roll" name="roll" maxlength="20" autocomplete="off" value="{{ form.get('roll', '') }}" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <table class="marks">
+          <caption class="hint" style="text-align:left; caption-side:top; margin-bottom:.4rem">Tick one box in each row. 1 is poor, 5 is excellent.</caption>
+          <thead>
+            <tr><th scope="col">Rate the faculty on</th>{% for n in range(1, 6) %}<th scope="col">{{ n }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for key, label in CRITERIA %}
+            <tr>
+              <th scope="row" id="lbl-{{ key }}">{{ label }}</th>
+              {% for n in range(1, 6) %}
+              <td><label><input type="radio" name="r_{{ key }}" value="{{ n }}" aria-labelledby="lbl-{{ key }}" {% if form.get('r_' ~ key) == n|string %}checked{% endif %}><span>{{ n }}</span></label></td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="scale-note"><span>1 = Poor</span><span>5 = Excellent</span></div>
+      </div>
+
+      <div class="row">
+        <label class="field" for="comment">Anything else you want to say? <span class="muted" style="font-weight:400">(optional)</span></label>
+        <textarea id="comment" name="comment" maxlength="{{ max_comment }}" placeholder="What helped you learn, and what could be better?">{{ form.get('comment', '') }}</textarea>
+        <div class="hint">Up to {{ max_comment }} characters.</div>
+      </div>
+
+      <button class="btn" type="submit">Submit feedback</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

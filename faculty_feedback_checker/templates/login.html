@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Admin login — Faculty Feedback Checker{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Admin login</h1>
+  <form method="post" class="sheet" style="box-shadow:none">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row">
+      <label class="field" for="username">Username</label>
+      <input type="text" id="username" name="username" autocomplete="username" autofocus required>
+    </div>
+    <div class="row">
+      <label class="field" for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+</div>
+{% endblock %}

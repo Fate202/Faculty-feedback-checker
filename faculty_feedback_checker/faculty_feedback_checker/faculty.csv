@@ -1,0 +1,51 @@
+faculty_id,name,role,department,subject
+FAC001,Dr. Meera Iyer,Professor,Computer Engineering,Data Structures
+FAC002,Prof. Rahul Deshmukh,Associate Professor,Computer Engineering,Operating Systems
+FAC003,Dr. Anita Kulkarni,Professor,Information Technology,Database Systems
+FAC004,Prof. Sanjay Patil,Assistant Professor,Electronics,Digital Electronics
+FAC005,Prof. Farah Sheikh,Associate Professor,Mechanical,Thermodynamics
+FAC006,Dr. Vikram Nair,Professor,Mathematics,Engineering Mathematics
+FAC007,Dr. Priya Joshi,Professor,Computer Engineering,Computer Networks
+FAC008,Prof. Arjun Menon,Assistant Professor,Computer Engineering,Object Oriented Programming
+FAC009,Dr. Neha Rao,Associate Professor,Information Technology,Web Technologies
+FAC010,Prof. Karan Shah,Assistant Professor,Information Technology,Software Engineering
+FAC011,Dr. Ritu Malhotra,Professor,Electronics,Microprocessors
+FAC012,Prof. Aditya Bhosale,Assistant Professor,Electronics,Signals and Systems
+FAC013,Dr. Kavita Desai,Associate Professor,Mechanical,Fluid Mechanics
+FAC014,Prof. Nikhil Verma,Assistant Professor,Mechanical,Engineering Drawing
+FAC015,Dr. Sneha Kapoor,Professor,Mathematics,Engineering Statistics
+FAC016,Prof. Manish Gupta,Associate Professor,Mathematics,Discrete Mathematics
+FAC017,Dr. Ayesha Khan,Professor,Civil Engineering,Structural Analysis
+FAC018,Prof. Rohan Kulkarni,Assistant Professor,Civil Engineering,Surveying
+FAC019,Dr. Pooja Shinde,Associate Professor,Civil Engineering,Geotechnical Engineering
+FAC020,Prof. Sameer Naik,Assistant Professor,Civil Engineering,Environmental Engineering
+FAC021,Dr. Nandita Rao,Professor,Computer Engineering,Artificial Intelligence
+FAC022,Prof. Yash Tiwari,Assistant Professor,Computer Engineering,Data Communication
+FAC023,Dr. Monica Fernandes,Associate Professor,Information Technology,Information Security
+FAC024,Prof. Devendra Singh,Assistant Professor,Information Technology,Cloud Computing
+FAC025,Dr. Shreya Pawar,Professor,Electronics,Communication Systems
+FAC026,Prof. Omkar Jadhav,Assistant Professor,Electronics,Embedded Systems
+FAC027,Dr. Leena Thomas,Associate Professor,Mechanical,Heat Transfer
+FAC028,Prof. Akash More,Assistant Professor,Mechanical,Manufacturing Processes
+FAC029,Dr. Swati Chavan,Professor,Mathematics,Numerical Methods
+FAC030,Prof. Harish Iyer,Assistant Professor,Mathematics,Linear Algebra
+FAC031,Dr. Tanvi Soman,Professor,Civil Engineering,Concrete Technology
+FAC032,Prof. Imran Shaikh,Associate Professor,Civil Engineering,Transportation Engineering
+FAC033,Dr. Varsha Reddy,Professor,Computer Engineering,Machine Learning
+FAC034,Prof. Siddharth Bose,Assistant Professor,Computer Engineering,Compiler Design
+FAC035,Dr. Madhuri Patil,Associate Professor,Information Technology,Human Computer Interaction
+FAC036,Prof. Abhishek Jain,Assistant Professor,Information Technology,Mobile Application Development
+FAC037,Dr. Reema Dutta,Professor,Electronics,Control Systems
+FAC038,Prof. Saurabh Joshi,Assistant Professor,Electronics,VLSI Design
+FAC039,Dr. Alok Mehta,Associate Professor,Mechanical,Automobile Engineering
+FAC040,Prof. Isha Vaidya,Assistant Professor,Mechanical,Computer Aided Design
+FAC041,Dr. Nilesh Gawande,Professor,Mathematics,Probability Theory
+FAC042,Prof. Anjali Menon,Assistant Professor,Mathematics,Applied Mathematics
+FAC043,Dr. Chetan Borkar,Associate Professor,Civil Engineering,Hydraulics
+FAC044,Prof. Deepa Nair,Assistant Professor,Civil Engineering,Building Services
+FAC045,Dr. Rajiv Saxena,Professor,Computer Engineering,Distributed Systems
+FAC046,Prof. Sonal Mishra,Associate Professor,Computer Engineering,Software Testing
+FAC047,Dr. Meenal Kamat,Professor,Information Technology,Data Analytics
+FAC048,Prof. Vivek Deshpande,Assistant Professor,Information Technology,Enterprise Resource Planning
+FAC049,Dr. Jyoti Salunkhe,Associate Professor,Electronics,Power Electronics
+FAC050,Prof. Faisal Qureshi,Assistant Professor,Mechanical,Industrial Engineering

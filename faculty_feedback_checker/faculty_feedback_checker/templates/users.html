@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}User access — Faculty Feedback Analyzer{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="eyebrow">Access control</span><h1>User accounts</h1></div></div>
+<div class="two-col">
+  <section class="panel">
+    <h2>Create an account</h2>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="add">
+      <div class="row"><label class="field" for="username">Username</label><input id="username" name="username" type="text" minlength="3" maxlength="40" required></div>
+      <div class="row"><label class="field" for="password">Temporary password</label><input id="password" name="password" type="password" minlength="8" required></div>
+      <div class="row"><label class="field" for="role">Role</label><select id="role" name="role"><option value="faculty">Faculty</option><option value="admin">Admin</option></select></div>
+      <div class="row"><label class="field" for="faculty_id">Faculty profile</label><select id="faculty_id" name="faculty_id"><option value="">Not applicable</option>{% for f in faculty %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}</select></div>
+      <button class="btn small" type="submit">Create account</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Existing accounts</h2>
+    {% if users %}
+      <div class="table-scroll"><table class="data"><thead><tr><th>Username</th><th>Role</th><th>Faculty scope</th><th></th></tr></thead><tbody>
+      {% for user in users %}<tr><td><strong>{{ user.username }}</strong></td><td>{{ user.role|title }}</td><td>{{ user.faculty_name or 'All access' }}</td><td class="r"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ user.id }}"><button class="btn small bad" type="submit">Remove</button></form></td></tr>{% endfor %}
+      </tbody></table></div>
+    {% else %}<div class="empty">No database accounts have been created.</div>{% endif %}
+  </section>
+</div>
+{% endblock %}

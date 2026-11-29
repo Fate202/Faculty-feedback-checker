@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Faculty Feedback Checker{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <form method="get" action="{{ url_for('dashboard') }}">
+    <label for="cycle" class="small muted">Cycle</label>
+    <select id="cycle" name="cycle" onchange="this.form.submit()">
+      {% for c in cycles %}<option value="{{ c }}" {% if c == cyc %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+    <a class="btn ghost small" href="{{ url_for('export_csv', cycle=cyc) }}">Download CSV</a>
+  </form>
+</div>
+
+{% if not is_open %}<div class="flash error">Feedback is closed. Students cannot submit until you reopen it in Faculty &amp; settings.</div>{% endif %}
+
+<div class="strip">
+  <div><span class="v num">{{ totals.n }}</span><span class="l">Feedback counted</span></div>
+  <div><span class="v num">{{ totals.avg | stars }}</span><span class="l">Average rating out of 5</span></div>
+  <div><span class="v num">{{ totals.neg or 0 }}</span><span class="l">Negative comments</span></div>
+  <div><span class="v num"><a href="{{ url_for('review') }}" style="color:inherit">{{ pending }}</a></span><span class="l">Waiting for review</span></div>
+</div>
+
+<div class="panel">
+  <h2>Faculty ranking</h2>
+  {% if rows %}
+  <div class="table-scroll">
+    <table class="data">
+      <thead>
+        <tr>
+          <th scope="col">Faculty</th><th scope="col">Subject</th>
+          <th scope="col" class="r">Responses</th><th scope="col" class="r">Rating</th>
+          <th scope="col">Comment sentiment</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for f in rows %}
+        {% set com = (f.pos or 0) + (f.neu or 0) + (f.neg or 0) %}
+        <tr>
+          <td><a href="{{ url_for('faculty_report', fid=f.id, cycle=cyc) }}"><strong>{{ f.name }}</strong></a>
+              <div class="small muted">{{ f.department }}{% if not f.active %} · hidden from students{% endif %}</div></td>
+          <td>{{ f.subject }}</td>
+          <td class="r num">{{ f.n }}{% if f.n and f.n < 5 %} <span class="small muted" title="Fewer than 5 responses">*</span>{% endif %}</td>
+          <td class="r num"><strong>{{ f.avg_rating | stars }}</strong></td>
+          <td>
+            {% if com %}
+            <div class="sbar" role="img" aria-label="{{ f.pos or 0 }} positive, {{ f.neu or 0 }} neutral, {{ f.neg or 0 }} negative comments">
+              <i class="p" style="width:{{ (f.pos or 0) | pct(com) }}%"></i><i class="u" style="width:{{ (f.neu or 0) | pct(com) }}%"></i><i class="n" style="width:{{ (f.neg or 0) | pct(com) }}%"></i>
+            </div>
+            {% else %}<span class="muted small">No comments</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="legend"><span><b style="background:var(--pos)"></b>Positive</span><span><b style="background:#b6bccf"></b>Neutral</span><span><b style="background:var(--neg)"></b>Negative</span><span>* fewer than 5 responses, treat with care</span></div>
+  {% else %}
+  <div class="empty">No faculty yet. <a href="{{ url_for('manage') }}">Add faculty</a> to start collecting feedback.</div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>Across all faculty, by criterion</h2>
+  {% if totals.n %}
+    {% for key, label in CRITERIA %}
+      {% set v = criteria_avg[key] %}
+      <div class="bar-row">
+        <span>{{ label }}</span>
+        <div class="track"><div class="fill {{ 'low' if v < 3 else ('mid' if v < 4 else 'high') }}" style="width:{{ (v / 5 * 100) | round(1) }}%"></div></div>
+        <strong class="num">{{ v | stars }}</strong>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">Averages appear once feedback has been submitted.</p>
+  {% endif %}
+  {% if rejected %}<p class="small muted" style="margin:1rem 0 0">{{ rejected }} feedback item(s) were rejected in this cycle and are not counted.</p>{% endif %}
+</div>
+{% endblock %}

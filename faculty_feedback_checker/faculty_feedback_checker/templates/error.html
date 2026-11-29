@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="narrow">
+  <div class="page-intro" style="padding:2rem; text-align:center;">
+    <span class="eyebrow">Notice</span>
+    <h1 style="margin-top:.9rem">{{ err.code }} — {{ 'Page not found' if err.code == 404 else 'Something went wrong' }}</h1>
+    <p class="muted">{{ err.description if err.code == 400 else 'Check the address, or go back to the home page.' }}</p>
+    <a class="btn" href="{{ url_for('index') }}">Back to home</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Thank you — Faculty Feedback Checker{% endblock %}
+{% block content %}
+<div class="narrow">
+  {% if status == 'pending' %}
+    <div class="stamp hold">Received</div>
+    <h1>Thanks, your feedback is in.</h1>
+    <p>Your ratings were saved. Part of your comment needs a quick check by the admin before it is counted, which is normal for comments with strong wording or contact details.</p>
+  {% else %}
+    <div class="stamp">Submitted</div>
+    <h1>Thank you for your feedback.</h1>
+    <p>It has been added to this cycle's report. Your name is not attached to it.</p>
+  {% endif %}
+  <a class="btn" href="{{ url_for('index') }}">Rate another faculty member</a>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Faculty &amp; settings — Faculty Feedback Checker{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Faculty &amp; settings</h1></div>
+
+<div class="two-col" style="margin-bottom:1.5rem">
+  <div class="panel">
+    <h2>Feedback cycle</h2>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="cycle">
+      <label class="field" for="cycle_name">Current cycle name</label>
+      <input type="text" id="cycle_name" name="cycle_name" value="{{ cycle }}" maxlength="40">
+      <p class="hint">Change this at the start of each semester. Students can rate each faculty member once per cycle.</p>
+      <button class="btn small" type="submit">Save cycle</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Feedback window</h2>
+    <p>Students can submit feedback: <strong>{{ 'Yes, it is open' if is_open else 'No, it is closed' }}</strong></p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="window">
+      <button class="btn small {{ 'ghost' if is_open else '' }}" type="submit">{{ 'Close feedback' if is_open else 'Open feedback' }}</button>
+    </form>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Add a faculty member</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="add">
+    <div class="grid2 row" style="grid-template-columns:1fr 1fr 1fr">
+      <div><label class="field" for="name">Name</label><input type="text" id="name" name="name" maxlength="80" required></div>
+      <div><label class="field" for="department">Department</label><input type="text" id="department" name="department" maxlength="60" required></div>
+      <div><label class="field" for="subject">Subject</label><input type="text" id="subject" name="subject" maxlength="80" required></div>
+    </div>
+    <button class="btn small" type="submit">Add faculty</button>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>All faculty ({{ faculty|length }})</h2>
+  {% if faculty %}
+  <div class="table-scroll">
+    <table class="data">
+      <thead><tr><th scope="col">Name</th><th scope="col">Department</th><th scope="col">Subject</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+      {% for f in faculty %}
+        <tr>
+          <td><strong>{{ f.name }}</strong></td><td>{{ f.department }}</td><td>{{ f.subject }}</td>
+          <td>{{ 'Shown to students' if f.active else 'Hidden' }}</td>
+          <td class="r" style="white-space:nowrap">
+            <form class="inline-form" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="{{ f.id }}">
+              <button class="btn small ghost" type="submit">{{ 'Hide' if f.active else 'Show' }}</button>
+            </form>
+            <form class="inline-form" method="post" onsubmit='return confirm({{ ("Delete " ~ f.name ~ " and all their feedback? This cannot be undone.") | tojson }})'>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ f.id }}">
+              <button class="btn small bad" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="empty">No faculty added yet.</div>{% endif %}
+</div>
+{% endblock %}

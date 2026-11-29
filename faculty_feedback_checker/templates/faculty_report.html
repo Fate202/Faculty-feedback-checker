@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ fac.name }} — Faculty Feedback Checker{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('dashboard', cycle=cyc) }}">Back to dashboard</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ fac.name }}</h1>
+    <div class="muted">{{ fac.subject }} · {{ fac.department }} · {{ cyc }}</div>
+  </div>
+  <form method="get">
+    <label for="cycle" class="small muted">Cycle</label>
+    <select id="cycle" name="cycle" onchange="this.form.submit()">
+      {% for c in cycles %}<option value="{{ c }}" {% if c == cyc %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+    <button type="button" class="btn ghost small" onclick="window.print()">Print</button>
+  </form>
+</div>
+
+{% if not stats.n %}
+  <div class="empty">No approved feedback for this faculty member in this cycle yet.</div>
+{% else %}
+<div class="strip">
+  <div><span class="v num">{{ stats.avg | stars }}</span><span class="l">Average rating out of 5</span></div>
+  <div><span class="v num">{{ stats.n }}</span><span class="l">Responses{% if stats.n < 5 %} (low sample){% endif %}</span></div>
+  <div><span class="v num">{{ stats.pos or 0 }}</span><span class="l">Positive comments</span></div>
+  <div><span class="v num">{{ stats.neg or 0 }}</span><span class="l">Negative comments</span></div>
+</div>
+
+<div class="two-col" style="margin-bottom:1.5rem">
+  <div class="panel">
+    <h2>Ratings by criterion</h2>
+    {% for key, label in CRITERIA %}
+      {% set v = stats['a_' ~ key] %}
+      <div class="bar-row">
+        <span>{{ label }}</span>
+        <div class="track"><div class="fill {{ 'low' if v < 3 else ('mid' if v < 4 else 'high') }}" style="width:{{ (v / 5 * 100) | round(1) }}%"></div></div>
+        <strong class="num">{{ v | stars }}</strong>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="panel">
+    <h2>How students rated overall</h2>
+    {% for n in [5,4,3,2,1] %}
+      <div class="bar-row" style="grid-template-columns: 2.5rem 1fr 3rem">
+        <span class="num">{{ n }}</span>
+        <div class="track"><div class="fill" style="width:{{ distribution[n] | pct(stats.n) }}%"></div></div>
+        <span class="num muted">{{ distribution[n] }}</span>
+      </div>
+    {% endfor %}
+    <p class="small muted" style="margin:.75rem 0 0">Each response is rounded to its nearest whole rating.</p>
+  </div>
+</div>
+
+<div class="two-col" style="margin-bottom:1.5rem">
+  <div class="panel">
+    <h2>What students talk about</h2>
+    {% if themes %}
+      <p>{% for name, count in themes %}<span class="chip theme">{{ name }} · {{ count }}</span> {% endfor %}</p>
+    {% else %}<p class="muted">No themes found in the comments yet.</p>{% endif %}
+    {% if stats.pos or stats.neu or stats.neg %}
+      {% set com = (stats.pos or 0) + (stats.neu or 0) + (stats.neg or 0) %}
+      <div class="sbar" role="img" aria-label="Comment sentiment">
+        <i class="p" style="width:{{ (stats.pos or 0) | pct(com) }}%"></i><i class="u" style="width:{{ (stats.neu or 0) | pct(com) }}%"></i><i class="n" style="width:{{ (stats.neg or 0) | pct(com) }}%"></i>
+      </div>
+      <div class="legend"><span><b style="background:var(--pos)"></b>{{ stats.pos or 0 }} positive</span><span><b style="background:#b6bccf"></b>{{ stats.neu or 0 }} neutral</span><span><b style="background:var(--neg)"></b>{{ stats.neg or 0 }} negative</span></div>
+    {% endif %}
+  </div>
+  <div class="panel">
+    <h2>Suggested focus areas</h2>
+    {% if weak %}
+      <ul class="suggest" style="padding-left:1.1rem;margin:0">
+      {% for tip, label, v in weak %}<li><strong>{{ label }}</strong> ({{ v | stars }}). {{ tip }}</li>{% endfor %}
+      </ul>
+    {% else %}<p class="muted" style="margin:0">Every criterion is rated 3.5 or higher. Nothing stands out for improvement.</p>{% endif %}
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Comments ({{ comments|length }})</h2>
+  {% for c in comments %}
+    <div class="comment">
+      <div class="meta">
+        <span class="chip {{ c.sentiment_label }}">{{ c.sentiment_label }}</span>
+        <span class="num">{{ c.avg_rating | stars }} / 5</span>
+        <span>{{ c.created_at | nice_date }}</span>
+        {% for t in c.themes | fromjson %}<span class="chip theme">{{ t }}</span>{% endfor %}
+      </div>
+      <blockquote>{{ c.comment }}</blockquote>
+    </div>
+  {% else %}
+    <p class="muted">Nobody left a written comment yet.</p>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

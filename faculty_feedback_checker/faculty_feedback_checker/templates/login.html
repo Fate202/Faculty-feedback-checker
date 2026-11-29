@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Admin login — Faculty Feedback Checker{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-intro" style="padding:2rem; margin-bottom:1.25rem;">
+    <span class="eyebrow">Secure access</span>
+    <h1 style="margin-top:.9rem">Admin login</h1>
+    <p class="muted">Use your institutional credentials to access the dashboard, reports, and review queue.</p>
+  </div>
+  <form method="post" action="{{ url_for('login', next=request.args.get('next', '')) }}" class="sheet" style="box-shadow:none">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+    <div class="row">
+      <label class="field" for="username">Username</label>
+      <input type="text" id="username" name="username" autocomplete="username" autofocus required>
+    </div>
+    <div class="row">
+      <label class="field" for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn" type="submit">Log in</button>
+
+    {% if google_login_enabled %}
+      <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #dfe7f5;">
+        <a class="btn ghost" href="{{ url_for('login_google', next=request.args.get('next', '')) }}" style="width: 100%;">
+          Continue with Google
+        </a>
+      </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

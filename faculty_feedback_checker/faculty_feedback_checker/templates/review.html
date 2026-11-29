@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Review queue — Faculty Feedback Checker{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Review queue</h1></div>
+<p class="muted">The checker held these back because of something in the comment. Nothing here counts toward a report until you decide.</p>
+
+{% for it in items %}
+<article class="review-card">
+  <div class="meta" style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem">
+    <strong>{{ it.faculty_name }}</strong>
+    <span class="muted small">{{ it.created_at | nice_date }} · {{ it.cycle }}</span>
+    <span class="chip {{ it.sentiment_label }}">{{ it.sentiment_label }}{% if it.sentiment is not none %} ({{ '%+.2f' % it.sentiment }}){% endif %}</span>
+  </div>
+  <p style="margin-bottom:.6rem">{% for flag in it.flags | fromjson %}<span class="chip flag">{{ flag }}</span> {% endfor %}</p>
+  <blockquote style="margin:0 0 .8rem;font-family:var(--serif);font-size:1.05rem">{{ it.comment }}</blockquote>
+  <div class="mini-ratings">
+    {% for key, label in CRITERIA %}<span>{{ label }}: <strong>{{ it['r_' ~ key] }}</strong></span>{% endfor %}
+  </div>
+  <div class="actions">
+    {% for action, text, cls in [('approve','Approve comment','good'), ('ratings_only','Keep ratings, remove comment','warn'), ('reject','Reject all','bad')] %}
+    <form method="post" action="{{ url_for('review_action', fid=it.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="{{ action }}">
+      <button class="btn small {{ cls }}" type="submit">{{ text }}</button>
+    </form>
+    {% endfor %}
+  </div>
+</article>
+{% else %}
+<div class="empty">All clear. There is nothing waiting for review.</div>
+{% endfor %}
+{% endblock %}
